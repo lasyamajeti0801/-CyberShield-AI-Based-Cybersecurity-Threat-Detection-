@@ -43,6 +43,7 @@ INSTALLED_APPS = [
     "channels",
     # CyberShield Apps
     "authentication",
+    "audit",
 ]
 
 MIDDLEWARE = [
