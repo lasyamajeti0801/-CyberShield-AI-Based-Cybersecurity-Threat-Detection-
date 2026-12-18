@@ -49,6 +49,9 @@ INSTALLED_APPS = [
     "anomalies",
     "alerts",
     "incidents",
+    "assets",
+    "vulnerabilities",
+    "intelligence",
 ]
 
 MIDDLEWARE = [
