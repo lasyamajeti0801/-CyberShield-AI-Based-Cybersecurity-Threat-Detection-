@@ -52,6 +52,8 @@ INSTALLED_APPS = [
     "assets",
     "vulnerabilities",
     "intelligence",
+    "analytics",
+    "reports",
 ]
 
 MIDDLEWARE = [
