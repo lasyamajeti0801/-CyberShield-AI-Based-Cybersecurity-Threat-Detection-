@@ -1,0 +1,52 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+.venv/
+venv/
+env/
+*.egg-info/
+dist/
+build/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Django / Databases
+*.sqlite3
+*.db
+backend/staticfiles/
+backend/media/
+celerybeat-schedule*
+
+# Node / Frontend
+node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/playwright-report/
+frontend/test-results/
+npm-debug.log*
+
+# Environment & Secrets
+.env
+.env.local
+.env.*.local
+*.pem
+*.key
+
+# ML Artifacts & Large Datasets
+datasets/raw/
+machine_learning/models/*.pkl
+machine_learning/models/*.joblib
+machine_learning/models/*.keras
+machine_learning/models/*.h5
+!machine_learning/models/.gitkeep
+!datasets/.gitkeep
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
