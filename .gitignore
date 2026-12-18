@@ -41,6 +41,7 @@ npm-debug.log*
 
 # ML Artifacts & Large Datasets
 datasets/raw/
+datasets/uploaded/
 machine_learning/models/*.pkl
 machine_learning/models/*.joblib
 machine_learning/models/*.keras
