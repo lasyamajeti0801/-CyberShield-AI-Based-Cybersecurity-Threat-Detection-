@@ -45,6 +45,8 @@ INSTALLED_APPS = [
     "authentication",
     "audit",
     "monitoring",
+    "threats",
+    "anomalies",
 ]
 
 MIDDLEWARE = [

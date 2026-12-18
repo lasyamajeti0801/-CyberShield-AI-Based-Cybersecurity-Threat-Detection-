@@ -12,4 +12,6 @@ urlpatterns = [
     path("api/v1/auth/", include("authentication.urls")),
     path("api/v1/audit/", include("audit.urls")),
     path("api/v1/monitoring/", include("monitoring.urls")),
+    path("api/v1/threats/", include("threats.urls")),
+    path("api/v1/anomalies/", include("anomalies.urls")),
 ]
