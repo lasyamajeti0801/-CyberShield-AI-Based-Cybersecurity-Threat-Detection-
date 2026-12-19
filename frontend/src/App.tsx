@@ -1,25 +1,107 @@
-import { ShieldCheck } from 'lucide-react';
+import React from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { SidebarLayout } from './components/layout/SidebarLayout';
+import { LoadingSkeleton } from './components/ui/Skeleton';
+import { AuthProvider } from './contexts/AuthContext';
+import { ThemeProvider } from './contexts/ThemeContext';
+import { ToastProvider } from './contexts/ToastContext';
+import { SecurityDashboard } from './dashboards/SecurityDashboard';
+import { useAuth } from './hooks/useContexts';
+import { AdminPage } from './pages/AdminPage';
+import { AlertsPage } from './pages/AlertsPage';
+import { AnomalyDetectionPage } from './pages/AnomalyDetectionPage';
+import { AssetsPage } from './pages/AssetsPage';
+import { AuditLogsPage } from './pages/AuditLogsPage';
+import { ExplainableAIPage } from './pages/ExplainableAIPage';
+import { IncidentsPage } from './pages/IncidentsPage';
+import { IntrusionDetectionPage } from './pages/IntrusionDetectionPage';
+import { LoginPage } from './pages/LoginPage';
+import { MalwareClassifierPage } from './pages/MalwareClassifierPage';
+import { ModelsPage } from './pages/ModelsPage';
+import { NetworkMonitoringPage } from './pages/NetworkMonitoringPage';
+import { PhishingAnalyzerPage } from './pages/PhishingAnalyzerPage';
+import { RegisterPage } from './pages/RegisterPage';
+import { ReportsPage } from './pages/ReportsPage';
+import { ResetPasswordPage } from './pages/ResetPasswordPage';
+import { SessionsPage } from './pages/SessionsPage';
+import { SettingsPage } from './pages/SettingsPage';
+import { ThreatIntelPage } from './pages/ThreatIntelPage';
+import { UserBehaviorPage } from './pages/UserBehaviorPage';
+import { VulnerabilitiesPage } from './pages/VulnerabilitiesPage';
+
+function ProtectedRoute({ children }: { children: React.ReactNode }) {
+  const { user, loading } = useAuth();
+  if (loading) {
+    return (
+      <div className="p-8">
+        <LoadingSkeleton />
+      </div>
+    );
+  }
+  if (!user) {
+    return <Navigate to="/login" replace />;
+  }
+  return <>{children}</>;
+}
+
+function AdminRoute({ children }: { children: React.ReactNode }) {
+  const { isAdmin } = useAuth();
+  if (!isAdmin) {
+    return <Navigate to="/" replace />;
+  }
+  return <>{children}</>;
+}
 
 export function App() {
   return (
-    <div className="min-h-screen bg-cyber-black text-slate-100 flex items-center justify-center p-6">
-      <div className="max-w-lg w-full rounded-2xl border border-cyber-border bg-cyber-navy/90 p-8 shadow-2xl">
-        <div className="flex items-center gap-3 mb-4">
-          <div className="p-2.5 rounded-xl bg-cyan-500/15 border border-cyan-500/30 text-cyan-400">
-            <ShieldCheck className="w-7 h-7" />
-          </div>
-          <div>
-            <h1 className="text-xl font-bold tracking-tight">CyberShield</h1>
-            <p className="text-xs text-purple-400 font-medium">
-              AI-Based Cybersecurity Threat Detection System
-            </p>
-          </div>
-        </div>
-        <p className="text-sm text-slate-400">
-          Frontend workspace initialized with React, TypeScript, Vite, and Tailwind CSS.
-        </p>
-      </div>
-    </div>
+    <ThemeProvider>
+      <ToastProvider>
+        <AuthProvider>
+          <BrowserRouter>
+            <Routes>
+              <Route path="/login" element={<LoginPage />} />
+              <Route path="/register" element={<RegisterPage />} />
+              <Route path="/reset-password" element={<ResetPasswordPage />} />
+              <Route
+                element={
+                  <ProtectedRoute>
+                    <SidebarLayout />
+                  </ProtectedRoute>
+                }
+              >
+                <Route path="/" element={<SecurityDashboard />} />
+                <Route path="/monitoring" element={<NetworkMonitoringPage />} />
+                <Route path="/intrusion" element={<IntrusionDetectionPage />} />
+                <Route path="/anomalies" element={<AnomalyDetectionPage />} />
+                <Route path="/explainability" element={<ExplainableAIPage />} />
+                <Route path="/phishing" element={<PhishingAnalyzerPage />} />
+                <Route path="/malware" element={<MalwareClassifierPage />} />
+                <Route path="/uba" element={<UserBehaviorPage />} />
+                <Route path="/alerts" element={<AlertsPage />} />
+                <Route path="/incidents" element={<IncidentsPage />} />
+                <Route path="/assets" element={<AssetsPage />} />
+                <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
+                <Route path="/intelligence" element={<ThreatIntelPage />} />
+                <Route path="/models" element={<ModelsPage />} />
+                <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/audit" element={<AuditLogsPage />} />
+                <Route path="/sessions" element={<SessionsPage />} />
+                <Route path="/settings" element={<SettingsPage />} />
+                <Route
+                  path="/admin"
+                  element={
+                    <AdminRoute>
+                      <AdminPage />
+                    </AdminRoute>
+                  }
+                />
+              </Route>
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </BrowserRouter>
+        </AuthProvider>
+      </ToastProvider>
+    </ThemeProvider>
   );
 }
 
