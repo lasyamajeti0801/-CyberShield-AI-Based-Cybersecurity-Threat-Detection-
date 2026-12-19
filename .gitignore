@@ -44,6 +44,7 @@ datasets/raw/
 datasets/uploaded/
 machine_learning/models/*.pkl
 machine_learning/models/*.joblib
+machine_learning/models/*.json
 machine_learning/models/*.keras
 machine_learning/models/*.h5
 !machine_learning/models/.gitkeep
