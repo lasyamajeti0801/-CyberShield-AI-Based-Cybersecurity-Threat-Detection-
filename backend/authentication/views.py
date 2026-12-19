@@ -10,6 +10,8 @@ from rest_framework.views import APIView
 from rest_framework_simplejwt.tokens import RefreshToken
 from rest_framework_simplejwt.views import TokenRefreshView
 
+from audit.models import AuditCategory
+from audit.services import record_audit
 from .models import PasswordResetToken, User, UserSession
 from .permissions import IsSecurityAdmin
 from .serializers import (
@@ -40,6 +42,14 @@ class RegisterView(generics.CreateAPIView):
         serializer = self.get_serializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user = serializer.save()
+        record_audit(
+            action="user_registered",
+            category=AuditCategory.AUTH,
+            actor=user,
+            target_type="User",
+            target_id=str(user.id),
+            ip_address=_client_ip(request),
+        )
         return Response(
             {
                 "message": "Account registered successfully.",
@@ -75,6 +85,15 @@ class LoginView(APIView):
             ip_address=ip,
             user_agent=user_agent,
             device_label=user_agent[:64] if user_agent else "API Client",
+        )
+        record_audit(
+            action="user_login",
+            category=AuditCategory.AUTH,
+            actor=user,
+            target_type="UserSession",
+            target_id=str(refresh["jti"]),
+            ip_address=ip,
+            details={"device_label": user_agent[:64] if user_agent else "API Client"},
         )
 
         return Response(
