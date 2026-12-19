@@ -44,6 +44,7 @@ INSTALLED_APPS = [
     # CyberShield Apps
     "authentication",
     "audit",
+    "monitoring",
 ]
 
 MIDDLEWARE = [
