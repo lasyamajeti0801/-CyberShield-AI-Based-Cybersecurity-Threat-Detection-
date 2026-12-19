@@ -70,9 +70,11 @@ export function App() {
                 }
               >
                 <Route path="/" element={<SecurityDashboard />} />
+                <Route path="/traffic" element={<NetworkMonitoringPage />} />
                 <Route path="/monitoring" element={<NetworkMonitoringPage />} />
                 <Route path="/intrusion" element={<IntrusionDetectionPage />} />
                 <Route path="/anomalies" element={<AnomalyDetectionPage />} />
+                <Route path="/explainable-ai" element={<ExplainableAIPage />} />
                 <Route path="/explainability" element={<ExplainableAIPage />} />
                 <Route path="/phishing" element={<PhishingAnalyzerPage />} />
                 <Route path="/malware" element={<MalwareClassifierPage />} />
@@ -81,9 +83,11 @@ export function App() {
                 <Route path="/incidents" element={<IncidentsPage />} />
                 <Route path="/assets" element={<AssetsPage />} />
                 <Route path="/vulnerabilities" element={<VulnerabilitiesPage />} />
+                <Route path="/threat-intel" element={<ThreatIntelPage />} />
                 <Route path="/intelligence" element={<ThreatIntelPage />} />
                 <Route path="/models" element={<ModelsPage />} />
                 <Route path="/reports" element={<ReportsPage />} />
+                <Route path="/audit-logs" element={<AuditLogsPage />} />
                 <Route path="/audit" element={<AuditLogsPage />} />
                 <Route path="/sessions" element={<SessionsPage />} />
                 <Route path="/settings" element={<SettingsPage />} />
