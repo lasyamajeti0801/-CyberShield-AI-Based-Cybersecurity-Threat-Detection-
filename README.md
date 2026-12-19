@@ -4,30 +4,24 @@ CyberShield is an enterprise-grade, defensive cybersecurity operations platform 
 
 ## Key Capabilities
 
-- **Authentication & RBAC**: JWT authentication, session management, and 5 enterprise roles (`Super Admin`, `Security Administrator`, `Security Analyst`, `Incident Manager`, `Read-only Viewer`).
-- **Security Operations Dashboard**: Real-time posture metrics, network risk score, severity breakdowns, detection trends, and model performance tracking.
-- **Network Traffic & Intrusion Detection**: Authorized CSV/JSON log ingestion, protocol analytics, and supervised classification for DoS, brute-force, botnet, and anomalous traffic indicators.
-- **Anomaly Detection**: Isolation Forest, TensorFlow Autoencoder, and statistical Z-score/IQR detectors with configurable thresholds.
-- **Phishing & Malware Risk Classification**: Offline URL/email feature extraction and safe metadata-based risk classification (no execution or automatic external URL fetching).
-- **User Behavior Analytics (UBA)**: Detection of failed login spikes, unusual login hours, and unexpected device/IP shifts.
-- **Alerts, Incidents, Vulnerabilities, Assets & Threat Intel**: Full SOC workflow with WebSocket real-time alerts, incident timelines, CVSS tracking, asset inventory, and indicator feeds.
-- **Explainable AI (SHAP & LIME)**: Feature attributions, confidence scores, contributing risk factors, and documented model limitations.
-- **Reporting & Audit Logging**: Daily/weekly/monthly/custom PDF and CSV exports alongside tamper-evident audit logs.
+- **Authentication & RBAC**: JWT authentication, session management, password reset, account lockout, and 5 enterprise roles (`Super Admin`, `Security Administrator`, `Security Analyst`, `Incident Manager`, `Read-only Viewer`).
+- **Security Operations Dashboard**: Real-time posture KPIs, network risk score, severity distribution, detection trends, audit activity, and measured model metrics.
+- **Network Traffic & Intrusion Detection**: Authorized CSV/JSON log ingestion, protocol/bandwidth analytics, and supervised classification (`Random Forest`, `Logistic Regression`, `Decision Tree`, `SVM`, `XGBoost`, `TensorFlow ANN`).
+- **Anomaly Detection**: `Isolation Forest`, `TensorFlow Autoencoder`, and `Statistical Z-Score/MAD` with configurable thresholds and historical comparison.
+- **Safe Offline Phishing & Malware Metadata Analysis**: Lexical/structural offline URL/email scoring (never visits external URLs) and static file metadata classification (never executes binaries).
+- **User Behavior Analytics (UBA)**: Failed login spikes, unusual login hours, unexpected device changes, and abnormal IP shifts.
+- **Real-Time Alerts & Incident Response**: Django Channels WebSocket alerts (`/ws/alerts/`), acknowledge/resolve lifecycle, incident notes, timelines, and resolution reports.
+- **Assets, Vulnerabilities & Threat Intelligence**: Device inventory, CVSS v3 scoring and remediation, and searchable IOC feeds.
+- **Explainable AI (SHAP & LIME)**: Feature importance charts, contributing risk factors, confidence scores, and documented model limitations.
+- **Reporting, Audit Logging & Settings**: Daily/weekly/monthly/custom CSV and ReportLab PDF exports, redacted audit trails, and centralized RBAC administration.
 
-## Repository Structure
+## Documentation
 
-```text
-CyberShield/
-├── frontend/          # React + TypeScript + Vite + Tailwind CSS UI
-├── backend/           # Django + DRF + Channels + Celery API
-├── machine_learning/  # Preprocessing, training, evaluation, inference, XAI
-├── datasets/          # Public dataset schemas & synthetic sample generators
-├── scripts/           # Seed, bootstrap, and verification utilities
-├── docs/              # Architecture, API, ML, testing, deployment docs
-├── infrastructure/    # Nginx, Postgres, Redis, monitoring configs
-└── docker-compose.yml
-```
-
-## Quick Start
-
-See [docs/installation.md](docs/installation.md) and [docs/deployment.md](docs/deployment.md) once initialized.
+- [System Architecture](docs/architecture.md)
+- [Installation & Environment Setup](docs/installation.md)
+- [API Reference](docs/api-reference.md)
+- [Machine Learning Pipeline & Evaluation](docs/ml-pipeline.md)
+- [User Guide](docs/user-guide.md)
+- [Testing & Deployment Guide](docs/testing-and-deployment.md)
+- [Security Policy](SECURITY.md)
+- [Contributing Guidelines](CONTRIBUTING.md)
