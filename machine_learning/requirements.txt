@@ -1,0 +1,9 @@
+scikit-learn>=1.5
+xgboost>=2.1
+pandas>=2.2
+numpy>=2.0
+scipy>=1.14
+imbalanced-learn>=0.12
+joblib>=1.4
+shap>=0.46
+lime>=0.2.0.1
