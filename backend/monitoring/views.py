@@ -233,7 +233,7 @@ class DatasetUploadView(APIView):
         )
         upload_dir = Path(settings.CYBERSHIELD_DATASETS_DIR) / "uploaded"
         upload_dir.mkdir(parents=True, exist_ok=True)
-        safe_path = upload_dir / f"{pd.Timestamp.utcnow().strftime('%Y%m%d%H%M%S')}_{file_name}"
+        safe_path = upload_dir / f"{pd.Timestamp.now('UTC').strftime('%Y%m%d%H%M%S')}_{file_name}"
 
         if report["valid"]:
             canonical_df = map_to_canonical_columns(
