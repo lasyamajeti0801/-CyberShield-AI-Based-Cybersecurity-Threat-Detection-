@@ -47,6 +47,8 @@ INSTALLED_APPS = [
     "monitoring",
     "threats",
     "anomalies",
+    "alerts",
+    "incidents",
 ]
 
 MIDDLEWARE = [

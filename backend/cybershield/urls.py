@@ -14,4 +14,6 @@ urlpatterns = [
     path("api/v1/monitoring/", include("monitoring.urls")),
     path("api/v1/threats/", include("threats.urls")),
     path("api/v1/anomalies/", include("anomalies.urls")),
+    path("api/v1/alerts/", include("alerts.urls")),
+    path("api/v1/incidents/", include("incidents.urls")),
 ]
