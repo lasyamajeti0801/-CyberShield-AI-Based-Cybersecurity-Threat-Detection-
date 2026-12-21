@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { Search } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Download, Search } from 'lucide-react';
 
 export interface ColumnDef<T> {
   key: string;
@@ -14,6 +14,8 @@ interface DataTableProps<T> {
   filterKey?: keyof T;
   filterOptions?: string[];
   emptyMessage?: string;
+  pageSize?: number;
+  exportFilename?: string;
 }
 
 export function DataTable<T extends object>({
@@ -23,9 +25,12 @@ export function DataTable<T extends object>({
   filterKey,
   filterOptions,
   emptyMessage = 'No matching records found.',
+  pageSize = 15,
+  exportFilename,
 }: DataTableProps<T>) {
   const [query, setQuery] = useState('');
   const [selectedFilter, setSelectedFilter] = useState('ALL');
+  const [page, setPage] = useState(1);
 
   const filtered = useMemo(() => {
     return data.filter((item) => {
@@ -39,6 +44,33 @@ export function DataTable<T extends object>({
     });
   }, [data, query, filterKey, selectedFilter]);
 
+  const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+  const safePage = Math.min(page, totalPages);
+  const pageRows = filtered.slice((safePage - 1) * pageSize, safePage * pageSize);
+
+  const handleExportCsv = () => {
+    if (filtered.length === 0) return;
+    const keys = Object.keys(filtered[0] as Record<string, unknown>);
+    const csvLines = [
+      keys.join(','),
+      ...filtered.map((row) =>
+        keys
+          .map((k) => {
+            const raw = String((row as Record<string, unknown>)[k] ?? '').replace(/"/g, '""');
+            return `"${raw}"`;
+          })
+          .join(','),
+      ),
+    ];
+    const blob = new Blob([csvLines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = exportFilename || 'cybershield_export.csv';
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
     <div className="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-navy/85 overflow-hidden">
       <div className="flex flex-col sm:flex-row gap-3 p-4 border-b border-slate-200 dark:border-cyber-border">
@@ -47,7 +79,10 @@ export function DataTable<T extends object>({
           <input
             type="text"
             value={query}
-            onChange={(e) => setQuery(e.target.value)}
+            onChange={(e) => {
+              setQuery(e.target.value);
+              setPage(1);
+            }}
             placeholder={searchPlaceholder}
             className="w-full pl-9 pr-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-cyber-border bg-slate-50 dark:bg-cyber-black/60 focus:outline-none focus:border-cyan-500"
           />
@@ -55,7 +90,10 @@ export function DataTable<T extends object>({
         {filterKey && filterOptions && (
           <select
             value={selectedFilter}
-            onChange={(e) => setSelectedFilter(e.target.value)}
+            onChange={(e) => {
+              setSelectedFilter(e.target.value);
+              setPage(1);
+            }}
             aria-label="Filter table records"
             className="px-3 py-2 text-sm rounded-xl border border-slate-200 dark:border-cyber-border bg-slate-50 dark:bg-cyber-black/60 focus:outline-none focus:border-cyan-500"
           >
@@ -67,6 +105,15 @@ export function DataTable<T extends object>({
             ))}
           </select>
         )}
+        <button
+          type="button"
+          onClick={handleExportCsv}
+          disabled={filtered.length === 0}
+          className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold rounded-xl border border-slate-200 dark:border-cyber-border hover:border-cyan-500/40 disabled:opacity-40"
+        >
+          <Download className="w-3.5 h-3.5 text-cyan-400" />
+          Export CSV
+        </button>
       </div>
 
       <div className="overflow-x-auto">
@@ -81,14 +128,14 @@ export function DataTable<T extends object>({
             </tr>
           </thead>
           <tbody className="divide-y divide-slate-200 dark:divide-cyber-border/70">
-            {filtered.length === 0 ? (
+            {pageRows.length === 0 ? (
               <tr>
                 <td colSpan={columns.length} className="px-4 py-8 text-center text-slate-500">
                   {emptyMessage}
                 </td>
               </tr>
             ) : (
-              filtered.map((row, idx) => (
+              pageRows.map((row, idx) => (
                 <tr
                   key={idx}
                   className="hover:bg-slate-50/70 dark:hover:bg-slate-800/30 transition-colors"
@@ -104,6 +151,38 @@ export function DataTable<T extends object>({
           </tbody>
         </table>
       </div>
+
+      {filtered.length > pageSize && (
+        <div className="flex items-center justify-between px-4 py-3 border-t border-slate-200 dark:border-cyber-border text-xs text-slate-400">
+          <span>
+            Showing {(safePage - 1) * pageSize + 1}–{Math.min(safePage * pageSize, filtered.length)} of{' '}
+            {filtered.length}
+          </span>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.max(1, p - 1))}
+              disabled={safePage === 1}
+              aria-label="Previous page"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-cyber-border disabled:opacity-40"
+            >
+              <ChevronLeft className="w-4 h-4" />
+            </button>
+            <span>
+              Page {safePage} / {totalPages}
+            </span>
+            <button
+              type="button"
+              onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safePage === totalPages}
+              aria-label="Next page"
+              className="p-1.5 rounded-lg border border-slate-200 dark:border-cyber-border disabled:opacity-40"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }
