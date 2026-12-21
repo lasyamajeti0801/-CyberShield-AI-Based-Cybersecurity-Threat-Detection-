@@ -9,6 +9,7 @@ from .views import (
     PasswordResetConfirmView,
     PasswordResetRequestView,
     RegisterView,
+    RoleMatrixView,
     RevokeSessionView,
     UserAdminViewSet,
     UserSessionListView,
@@ -23,6 +24,7 @@ urlpatterns = [
     path("logout/", LogoutView.as_view(), name="auth-logout"),
     path("refresh/", CustomTokenRefreshView.as_view(), name="auth-refresh"),
     path("me/", MeView.as_view(), name="auth-me"),
+    path("roles/", RoleMatrixView.as_view(), name="auth-roles"),
     path("password-reset/", PasswordResetRequestView.as_view(), name="auth-password-reset"),
     path(
         "password-reset/confirm/",
