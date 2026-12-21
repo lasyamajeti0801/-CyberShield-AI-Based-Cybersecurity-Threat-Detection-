@@ -1,0 +1,6 @@
+duration,protocol_type,src_bytes,dst_bytes,count,num_failed_logins,serror_rate,srv_count,label
+3,tcp,1200,3400,14,0,0,8,normal
+1,udp,420,900,5,0,0,5,normal
+0,tcp,54000,0,511,0,1,1,neptune
+14,tcp,890,410,24,11,0,4,guess_passwd
+180,tcp,4600,18200,120,0,0,45,back
