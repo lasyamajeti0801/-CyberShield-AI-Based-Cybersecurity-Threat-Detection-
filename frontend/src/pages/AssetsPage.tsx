@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Plus, Server } from 'lucide-react';
+import { Plus, RefreshCw, Server } from 'lucide-react';
 import { ColumnDef, DataTable } from '../components/ui/DataTable';
 import { SeverityBadge } from '../components/ui/SeverityBadge';
 import { LoadingSkeleton } from '../components/ui/Skeleton';
@@ -52,6 +52,12 @@ export function AssetsPage() {
     }
   };
 
+  const handleRecalculate = async (id: string) => {
+    await api.post(`/assets/${id}/recalculate_risk/`);
+    showToast('Asset risk recalculated from open vulnerabilities.', 'success');
+    await loadAssets();
+  };
+
   const columns: ColumnDef<AssetItem>[] = [
     { key: 'name', header: 'Device Name', render: (r) => <span className="font-semibold">{r.device_name}</span> },
     { key: 'ip', header: 'IP Address', render: (r) => <span className="font-mono text-xs">{r.ip_address || '-'}</span> },
@@ -60,6 +66,23 @@ export function AssetsPage() {
     { key: 'owner', header: 'Owner', render: (r) => r.owner },
     { key: 'status', header: 'Status', render: (r) => <SeverityBadge value={r.status} /> },
     { key: 'risk', header: 'Risk Level', render: (r) => <SeverityBadge value={r.security_risk_level} /> },
+    {
+      key: 'recalc',
+      header: 'Risk Sync',
+      render: (r) =>
+        canWrite ? (
+          <button
+            type="button"
+            onClick={() => void handleRecalculate(r.id)}
+            className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-xs border border-cyan-500/30 text-cyan-400"
+          >
+            <RefreshCw className="w-3 h-3" />
+            Recalc ({r.risk_score.toFixed(0)})
+          </button>
+        ) : (
+          <span className="text-xs text-slate-400">{r.risk_score.toFixed(0)}</span>
+        ),
+    },
   ];
 
   if (loading) return <LoadingSkeleton />;
