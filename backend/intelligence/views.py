@@ -4,6 +4,7 @@ from rest_framework.response import Response
 from authentication.permissions import ReadOnlyOrAnalyst
 from .models import ThreatIndicator
 from .serializers import ThreatIndicatorSerializer
+from .services import correlate_active_ip_indicators
 
 
 class ThreatIndicatorViewSet(viewsets.ModelViewSet):
@@ -13,6 +14,11 @@ class ThreatIndicatorViewSet(viewsets.ModelViewSet):
     filterset_fields = ["indicator_type", "category", "severity", "is_active", "source_feed"]
     search_fields = ["value", "category", "source_feed", "description"]
     ordering_fields = ["last_seen", "confidence", "severity", "created_at"]
+
+    @action(detail=False, methods=["get"])
+    def correlate(self, request):
+        matches = correlate_active_ip_indicators()
+        return Response({"match_count": len(matches), "matches": matches})
 
     @action(detail=False, methods=["post"])
     def import_feed(self, request):
