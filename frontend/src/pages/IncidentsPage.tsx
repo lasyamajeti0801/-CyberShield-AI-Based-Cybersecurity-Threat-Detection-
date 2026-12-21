@@ -19,20 +19,22 @@ export function IncidentsPage() {
   const [noteText, setNoteText] = useState('');
   const [resolutionText, setResolutionText] = useState('');
 
-  const loadIncidents = useCallback(async () => {
+  const loadIncidents = useCallback(async (keepSelectedId?: string) => {
     try {
       const res = await api.get<PaginatedResponse<SecurityIncident>>('/incidents/');
       setIncidents(res.data.results);
-      if (selected) {
-        const updated = res.data.results.find((i) => i.id === selected.id) || null;
+      if (keepSelectedId) {
+        const updated = res.data.results.find((i) => i.id === keepSelectedId) || null;
         setSelected(updated);
       } else if (res.data.results.length > 0) {
-        setSelected(res.data.results[0]);
+        setSelected((prev) =>
+          prev ? res.data.results.find((i) => i.id === prev.id) || res.data.results[0] : res.data.results[0],
+        );
       }
     } finally {
       setLoading(false);
     }
-  }, [selected]);
+  }, []);
 
   useEffect(() => {
     void loadIncidents();
@@ -51,7 +53,7 @@ export function IncidentsPage() {
       setDescription('');
       setSelected(res.data);
       showToast('Incident created.', 'success');
-      await loadIncidents();
+      await loadIncidents(res.data.id);
     } catch {
       showToast('Could not create incident.', 'error');
     }
@@ -63,7 +65,7 @@ export function IncidentsPage() {
     await api.post(`/incidents/${selected.id}/add_note/`, { content: noteText });
     setNoteText('');
     showToast('Investigation note added.', 'success');
-    await loadIncidents();
+    await loadIncidents(selected.id);
   };
 
   const handleResolve = async () => {
@@ -73,14 +75,14 @@ export function IncidentsPage() {
     });
     setResolutionText('');
     showToast('Incident resolved.', 'success');
-    await loadIncidents();
+    await loadIncidents(selected.id);
   };
 
   const handleStatusChange = async (newStatus: string) => {
     if (!selected) return;
     await api.patch(`/incidents/${selected.id}/`, { status: newStatus });
     showToast(`Incident status updated to ${newStatus}.`, 'info');
-    await loadIncidents();
+    await loadIncidents(selected.id);
   };
 
   if (loading) return <LoadingSkeleton />;
