@@ -213,6 +213,7 @@ export function ModelsPage() {
               <th className="py-2 pr-3">F1</th>
               <th className="py-2 pr-3">FPR</th>
               <th className="py-2 pr-3">Latency</th>
+              <th className="py-2 pr-3">Confusion (TP/FP/FN/TN)</th>
               <th className="py-2">Status</th>
             </tr>
           </thead>
@@ -230,6 +231,7 @@ export function ModelsPage() {
                 </td>
                 <td className="py-2.5 pr-3">{(m.false_positive_rate * 100).toFixed(2)}%</td>
                 <td className="py-2.5 pr-3">{m.inference_latency_ms.toFixed(3)} ms</td>
+                <td className="py-2.5 pr-3 font-mono text-xs">{m.confusion_matrix ? `${m.confusion_matrix.tp}/${m.confusion_matrix.fp}/${m.confusion_matrix.fn}/${m.confusion_matrix.tn}` : "-"}</td>
                 <td className="py-2.5">
                   {m.is_active ? (
                     <SeverityBadge value="ACTIVE" />
