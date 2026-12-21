@@ -22,6 +22,7 @@ from monitoring.models import NetworkTrafficLog
 from threats.models import ThreatDetectionEvent
 from vulnerabilities.models import Vulnerability
 from .models import ReportType, SecurityReport
+from .utils import sanitize_csv_cell
 from .serializers import SecurityReportSerializer
 
 
@@ -123,12 +124,12 @@ class SecurityReportViewSet(viewsets.ModelViewSet):
         output = io.StringIO()
         writer = csv.writer(output)
         writer.writerow(["Metric", "Value"])
-        writer.writerow(["Title", report.title])
+        writer.writerow(["Title", sanitize_csv_cell(report.title)])
         writer.writerow(["Report Type", report.report_type])
         writer.writerow(["Period Start", report.period_start.isoformat()])
         writer.writerow(["Period End", report.period_end.isoformat()])
         for k, v in report.summary_metrics.items():
-            writer.writerow([k, v])
+            writer.writerow([sanitize_csv_cell(k), sanitize_csv_cell(v)])
         resp = HttpResponse(output.getvalue(), content_type="text/csv")
         resp["Content-Disposition"] = f'attachment; filename="cybershield_report_{report.id}.csv"'
         return resp
