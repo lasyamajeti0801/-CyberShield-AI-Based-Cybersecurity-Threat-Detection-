@@ -46,6 +46,12 @@ services:
         condition: service_healthy
     volumes:
       - ml_models:/app/machine_learning/models
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health/')"]
+      interval: 15s
+      timeout: 5s
+      retries: 5
+      start_period: 20s
 
   celery_worker:
     build:
@@ -53,6 +59,29 @@ services:
       dockerfile: backend/Dockerfile
     restart: unless-stopped
     command: celery -A cybershield worker -l info
+    env_file:
+      - .env.example
+    environment:
+      DB_ENGINE: postgres
+      POSTGRES_HOST: postgres
+      REDIS_URL: redis://redis:6379/0
+      CELERY_BROKER_URL: redis://redis:6379/0
+      CELERY_RESULT_BACKEND: redis://redis:6379/1
+      CELERY_TASK_ALWAYS_EAGER: "False"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    volumes:
+      - ml_models:/app/machine_learning/models
+
+  celery_beat:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    restart: unless-stopped
+    command: celery -A cybershield beat -l info
     env_file:
       - .env.example
     environment:
