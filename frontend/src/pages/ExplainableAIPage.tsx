@@ -46,6 +46,9 @@ export function ExplainableAIPage() {
   const shapChart = result?.shap_attributions
     ? Object.entries(result.shap_attributions).map(([feature, impact]) => ({ feature, impact }))
     : [];
+  const limeChart = result?.lime_attributions
+    ? Object.entries(result.lime_attributions).map(([feature, impact]) => ({ feature, impact }))
+    : [];
 
   return (
     <div className="space-y-6">
@@ -163,6 +166,29 @@ export function ExplainableAIPage() {
                 </ResponsiveContainer>
               </div>
             </div>
+
+            {limeChart.length > 0 && (
+              <div className="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-navy/85 p-5">
+                <h2 className="font-semibold mb-4">LIME Local Feature Weights</h2>
+                <div className="h-72">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={limeChart} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#1e293b" />
+                      <XAxis type="number" stroke="#94a3b8" fontSize={11} />
+                      <YAxis dataKey="feature" type="category" width={120} stroke="#94a3b8" fontSize={11} />
+                      <Tooltip
+                        contentStyle={{ backgroundColor: '#0a0f1e', borderColor: '#1e293b', borderRadius: 12 }}
+                      />
+                      <Bar dataKey="impact" radius={[0, 4, 4, 0]}>
+                        {limeChart.map((d) => (
+                          <Cell key={d.feature} fill={d.impact >= 0 ? '#8b5cf6' : '#06b6d4'} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            )}
 
             <div className="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-navy/85 p-5 space-y-4">
               <h2 className="font-semibold">Top Contributing Risk Factors</h2>
