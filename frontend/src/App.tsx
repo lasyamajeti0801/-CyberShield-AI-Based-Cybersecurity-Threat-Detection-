@@ -1,6 +1,7 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { SidebarLayout } from './components/layout/SidebarLayout';
+import { ErrorBoundary } from './components/ui/ErrorBoundary';
 import { LoadingSkeleton } from './components/ui/Skeleton';
 import { AuthProvider } from './contexts/AuthContext';
 import { ThemeProvider } from './contexts/ThemeContext';
@@ -54,6 +55,7 @@ function AdminRoute({ children }: { children: React.ReactNode }) {
 
 export function App() {
   return (
+    <ErrorBoundary>
     <ThemeProvider>
       <ToastProvider>
         <AuthProvider>
@@ -106,6 +108,7 @@ export function App() {
         </AuthProvider>
       </ToastProvider>
     </ThemeProvider>
+    </ErrorBoundary>
   );
 }
 
