@@ -20,6 +20,7 @@ import {
   XAxis,
   YAxis,
 } from 'recharts';
+import { RiskGauge } from '../components/ui/RiskGauge';
 import { SeverityBadge } from '../components/ui/SeverityBadge';
 import { LoadingSkeleton } from '../components/ui/Skeleton';
 import { StatCard } from '../components/ui/StatCard';
@@ -156,6 +157,12 @@ export function SecurityDashboard() {
         />
       </div>
 
+      <RiskGauge
+        score={data.risk_breakdown.overall_score}
+        level={data.risk_breakdown.risk_level}
+        components={data.risk_breakdown.components}
+      />
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-navy/85 p-5">
           <h2 className="text-base font-semibold mb-4">Detection Trends</h2>
@@ -231,6 +238,12 @@ export function SecurityDashboard() {
           </div>
         </div>
       </div>
+
+      <RiskGauge
+        score={data.risk_breakdown.overall_score}
+        level={data.risk_breakdown.risk_level}
+        components={data.risk_breakdown.components}
+      />
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <div className="rounded-2xl border border-slate-200 dark:border-cyber-border bg-white dark:bg-cyber-navy/85 p-5">
