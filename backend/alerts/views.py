@@ -1,5 +1,6 @@
+from django.db.models import Count
 from django.utils import timezone
-from rest_framework import viewsets
+from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 
@@ -31,6 +32,49 @@ class SecurityAlertViewSet(viewsets.ModelViewSet):
             target_id=str(alert.id),
             details={"severity": alert.severity, "title": alert.title},
         )
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        qs = SecurityAlert.objects.all()
+        return Response(
+            {
+                "total": qs.count(),
+                "by_severity": list(qs.values("severity").annotate(count=Count("id"))),
+                "by_status": list(qs.values("status").annotate(count=Count("id"))),
+            }
+        )
+
+    @action(detail=False, methods=["post"])
+    def bulk_action(self, request):
+        ids = request.data.get("ids") or []
+        act = str(request.data.get("action", "")).lower()
+        if not ids or act not in ("acknowledge", "resolve"):
+            return Response(
+                {"detail": "Provide 'ids' list and action ('acknowledge' or 'resolve')."},
+                status=status.HTTP_400_BAD_REQUEST,
+            )
+        now = timezone.now()
+        if act == "acknowledge":
+            updated = SecurityAlert.objects.filter(id__in=ids).update(
+                status=AlertStatus.ACKNOWLEDGED,
+                acknowledged_by=request.user,
+                acknowledged_at=now,
+            )
+        else:
+            updated = SecurityAlert.objects.filter(id__in=ids).update(
+                status=AlertStatus.RESOLVED,
+                resolved_by=request.user,
+                resolved_at=now,
+                resolution_note=request.data.get("resolution_note", "Bulk resolved via SOC console."),
+            )
+        record_audit(
+            action=f"alerts_bulk_{act}",
+            category=AuditCategory.ALERT,
+            actor=request.user,
+            target_type="SecurityAlert",
+            target_id=str(updated),
+        )
+        return Response({"updated": updated, "action": act})
 
     @action(detail=True, methods=["post"])
     def acknowledge(self, request, pk=None):
