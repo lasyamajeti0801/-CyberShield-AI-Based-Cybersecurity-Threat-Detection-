@@ -1,3 +1,4 @@
+from django.db.models import Count
 from django.utils import timezone
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
@@ -108,3 +109,18 @@ class SecurityIncidentViewSet(viewsets.ModelViewSet):
         )
         refreshed = self.get_queryset().get(pk=incident.pk)
         return Response(SecurityIncidentSerializer(refreshed).data)
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        qs = SecurityIncident.objects.all()
+        resolved = qs.filter(status__in=[IncidentStatus.RESOLVED, IncidentStatus.CLOSED]).count()
+        total = qs.count()
+        return Response(
+            {
+                "total": total,
+                "open_or_active": total - resolved,
+                "resolved_or_closed": resolved,
+                "by_priority": list(qs.values("priority").annotate(count=Count("id"))),
+                "by_status": list(qs.values("status").annotate(count=Count("id"))),
+            }
+        )
