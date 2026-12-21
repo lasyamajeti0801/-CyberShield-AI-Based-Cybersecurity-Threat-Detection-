@@ -1,0 +1,5 @@
+Flow Duration,Protocol,Total Fwd Packets,Total Length of Fwd Packets,Total Length of Bwd Packets,SYN Flag Count,ACK Flag Count,Destination Port,Label
+2100,6,14,1100,2900,1,7,443,BENIGN
+120,17,1200,82000,0,0,0,53,DrDoS_DNS
+95,17,1500,94000,0,0,0,123,DrDoS_NTP
+250,6,980,68000,90,450,1,80,Syn
