@@ -1,0 +1,6 @@
+Flow Duration,Protocol,Total Fwd Packets,Total Length of Fwd Packets,Total Length of Bwd Packets,SYN Flag Count,ACK Flag Count,Destination Port,Label
+4500,6,18,1400,3200,1,8,443,BENIGN
+3200,17,12,920,1800,0,0,53,BENIGN
+400,6,950,64000,120,420,3,80,DDoS
+350,6,880,58000,100,390,2,80,DoS Hulk
+12000,6,36,960,420,6,12,22,SSH-Patator
