@@ -12,7 +12,7 @@ from rest_framework_simplejwt.views import TokenRefreshView
 
 from audit.models import AuditCategory
 from audit.services import record_audit
-from .models import PasswordResetToken, User, UserSession
+from .models import PasswordResetToken, User, UserRole, UserSession
 from .permissions import IsSecurityAdmin
 from .serializers import (
     AdminUserSerializer,
@@ -216,3 +216,25 @@ class UserAdminViewSet(viewsets.ModelViewSet):
     filterset_fields = ["role", "is_active", "is_locked"]
     search_fields = ["username", "email", "first_name", "last_name", "department"]
     ordering_fields = ["created_at", "username", "role"]
+
+class RoleMatrixView(APIView):
+    """Return all 5 CyberShield RBAC roles and their operational scopes."""
+
+    permission_classes = [permissions.IsAuthenticated]
+
+    def get(self, request):
+        scopes = {
+            UserRole.SUPER_ADMIN: "Full platform, RBAC administration, settings, and SOC operations",
+            UserRole.SECURITY_ADMIN: "User/role management, system settings, and all SOC operations",
+            UserRole.SECURITY_ANALYST: "Monitoring, AI/ML models, XAI, alerts, incidents, assets, vulns, reports",
+            UserRole.INCIDENT_MANAGER: "Incident lifecycle, notes, timelines, assignment, and resolution reports",
+            UserRole.VIEWER: "Read-only access across dashboards, alerts, incidents, and analytics",
+        }
+        return Response(
+            {
+                "roles": [
+                    {"code": code, "label": label, "scope": scopes.get(code, "")}
+                    for code, label in UserRole.choices
+                ]
+            }
+        )
