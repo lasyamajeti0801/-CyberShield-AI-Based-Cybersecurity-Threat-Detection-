@@ -1,9 +1,10 @@
+from django.db.models import Avg, Count
 from rest_framework import status, viewsets
 from rest_framework.decorators import action
 from rest_framework.response import Response
 from assets.models import Asset
 from authentication.permissions import ReadOnlyOrAnalyst
-from .models import Vulnerability
+from .models import RemediationStatus, Vulnerability
 from .serializers import VulnerabilitySerializer
 
 
@@ -14,6 +15,22 @@ class VulnerabilityViewSet(viewsets.ModelViewSet):
     filterset_fields = ["severity", "remediation_status", "category"]
     search_fields = ["cve_id", "title", "asset_name", "category"]
     ordering_fields = ["cvss_score", "discovered_at", "remediation_status"]
+
+    @action(detail=False, methods=["get"])
+    def summary(self, request):
+        qs = Vulnerability.objects.all()
+        open_count = qs.filter(
+            remediation_status__in=[RemediationStatus.OPEN, RemediationStatus.IN_PROGRESS]
+        ).count()
+        avg_cvss = qs.aggregate(avg=Avg("cvss_score"))["avg"] or 0.0
+        return Response(
+            {
+                "total": qs.count(),
+                "open_count": open_count,
+                "average_cvss": round(float(avg_cvss), 2),
+                "by_severity": list(qs.values("severity").annotate(count=Count("id"))),
+            }
+        )
 
     @action(detail=False, methods=["post"])
     def import_report(self, request):
