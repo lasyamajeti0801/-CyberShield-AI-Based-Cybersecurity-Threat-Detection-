@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useState } from 'react';
-import { Globe2, Plus } from 'lucide-react';
+import { Globe2, Plus, Radar } from 'lucide-react';
 import { ColumnDef, DataTable } from '../components/ui/DataTable';
 import { SeverityBadge } from '../components/ui/SeverityBadge';
 import { LoadingSkeleton } from '../components/ui/Skeleton';
@@ -7,11 +7,23 @@ import { useAuth, useToast } from '../hooks/useContexts';
 import api from '../services/api';
 import { PaginatedResponse, ThreatIndicatorItem } from '../types';
 
+interface CorrelationMatch {
+  traffic_log_id: string;
+  source_ip: string;
+  destination_ip: string;
+  indicator_value: string;
+  category: string;
+  severity: string;
+  source_feed: string;
+}
+
 export function ThreatIntelPage() {
   const { canWrite } = useAuth();
   const { showToast } = useToast();
   const [indicators, setIndicators] = useState<ThreatIndicatorItem[]>([]);
+  const [matches, setMatches] = useState<CorrelationMatch[]>([]);
   const [loading, setLoading] = useState(true);
+  const [correlating, setCorrelating] = useState(false);
   const [indicatorType, setIndicatorType] = useState('IP');
   const [value, setValue] = useState('');
   const [category, setCategory] = useState('BOTNET_C2');
@@ -54,6 +66,21 @@ export function ThreatIntelPage() {
     }
   };
 
+  const handleCorrelate = async () => {
+    setCorrelating(true);
+    try {
+      const res = await api.get<{ match_count: number; matches: CorrelationMatch[] }>(
+        '/intelligence/correlate/',
+      );
+      setMatches(res.data.matches);
+      showToast(`Correlation complete: ${res.data.match_count} IOC match(es) found.`, 'info');
+    } catch {
+      showToast('Failed to run IOC correlation.', 'error');
+    } finally {
+      setCorrelating(false);
+    }
+  };
+
   const columns: ColumnDef<ThreatIndicatorItem>[] = [
     { key: 'type', header: 'Type', render: (r) => <span className="font-semibold text-cyan-400">{r.indicator_type}</span> },
     { key: 'val', header: 'Indicator Value', render: (r) => <span className="font-mono text-xs">{r.value}</span> },
@@ -67,12 +94,38 @@ export function ThreatIntelPage() {
 
   return (
     <div className="space-y-6">
-      <div>
-        <h1 className="text-2xl font-bold">Threat Intelligence Feeds</h1>
-        <p className="text-sm text-slate-500 dark:text-slate-400">
-          Manage indicators of compromise (IPs, domains, URLs, hashes), trusted intelligence feeds, and historical IOC lookup.
-        </p>
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div>
+          <h1 className="text-2xl font-bold">Threat Intelligence Feeds</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
+            Manage indicators of compromise (IPs, domains, URLs, hashes), trusted feeds, and traffic IOC correlation.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={() => void handleCorrelate()}
+          disabled={correlating}
+          className="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-sm font-semibold bg-purple-600 text-white hover:opacity-95"
+        >
+          <Radar className="w-4 h-4" />
+          {correlating ? 'Correlating...' : 'Correlate Logs with IOCs'}
+        </button>
       </div>
+
+      {matches.length > 0 && (
+        <div className="rounded-2xl border border-rose-500/40 bg-rose-950/20 p-4 space-y-2">
+          <h2 className="text-sm font-semibold text-rose-300">
+            Active IOC Correlation Matches ({matches.length})
+          </h2>
+          <div className="space-y-1 text-xs">
+            {matches.slice(0, 10).map((m, idx) => (
+              <p key={idx} className="font-mono text-slate-300">
+                [{m.severity}] {m.source_ip} -&gt; {m.destination_ip} matched IOC {m.indicator_value} ({m.category})
+              </p>
+            ))}
+          </div>
+        </div>
+      )}
 
       {canWrite && (
         <form
